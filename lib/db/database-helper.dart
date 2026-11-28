@@ -55,4 +55,15 @@ class DatabaseHelper {
       whereArgs: ["%$searchText%"],
     );
   }
+
+  Future<int> updateNote(int id, String title, String description) async {
+    Database db = await database;
+
+    return await db.update(
+      'notes',
+      {'title': title, 'description': description},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
 }

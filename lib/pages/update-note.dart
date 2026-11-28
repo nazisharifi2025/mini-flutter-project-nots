@@ -1,4 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:nots/db/database-helper.dart';
+import 'package:nots/main.dart';
 
 class UpdateNote extends StatefulWidget {
   final note;
@@ -9,6 +12,7 @@ class UpdateNote extends StatefulWidget {
 
 class _UpdateNoteState extends State<UpdateNote> {
   final _formKey = GlobalKey<FormState>();
+  final database = DatabaseHelper();
   TextEditingController _titleController = TextEditingController();
   TextEditingController _DescriptionController = TextEditingController();
   @override
@@ -23,13 +27,22 @@ class _UpdateNoteState extends State<UpdateNote> {
   }
 
   Future<void> submitform() async {
-    if (_formKey.currentState!.validate()) {}
+    if (_formKey.currentState!.validate()) {
+      await database.updateNote(
+        widget.note["id"],
+        _titleController.text.trim(),
+        _DescriptionController.text.trim(),
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(),
+      appBar: AppBar(
+        title: Text("Update"),
+        backgroundColor: Colors.grey.shade200,
+      ),
       body: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(
@@ -82,6 +95,9 @@ class _UpdateNoteState extends State<UpdateNote> {
                       SizedBox(height: 8),
                       ElevatedButton(
                         style: ElevatedButton.styleFrom(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadiusGeometry.circular(9),
+                          ),
                           backgroundColor: Colors.blue,
                           foregroundColor: Colors.white,
                           padding: EdgeInsets.symmetric(
@@ -89,8 +105,14 @@ class _UpdateNoteState extends State<UpdateNote> {
                             vertical: 12,
                           ),
                         ),
-                        onPressed: submitform,
-                        child: Text("Save"),
+                        onPressed: () async {
+                          await submitform();
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) => MyApp()),
+                          );
+                        },
+                        child: Text("Update"),
                       ),
                     ],
                   ),
